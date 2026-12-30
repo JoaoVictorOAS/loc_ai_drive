@@ -41,19 +41,18 @@ O projeto Firebase (`chromatic-vista-h3zd3`, plano gratuito Starter Tier) e o **
   - iOS (`com.locaidrive.locAiDrive`) → [ios/Runner/GoogleService-Info.plist](ios/Runner/GoogleService-Info.plist) + `GIDClientID` e `CFBundleURLTypes` configurados em [ios/Runner/Info.plist](ios/Runner/Info.plist)
   - Web → [firebase-applet-config.json](firebase-applet-config.json)
 - **Web OAuth Client ID (`serverClientId`):** já definido como padrão em [lib/services/google_drive_service.dart](lib/services/google_drive_service.dart).
+- **SHA-1 / SHA-256 (Android):** as impressões digitais já cadastradas na sua conta foram registradas automaticamente no app **LocAI Drive Android** (`com.locaidrive.loc_ai_drive`), o [android/app/google-services.json](android/app/google-services.json) foi atualizado com os 2 clientes OAuth Android e o plugin Gradle `com.google.gms.google-services` está ativo em [android/settings.gradle.kts](android/settings.gradle.kts) e [android/app/build.gradle.kts](android/app/build.gradle.kts).
 - **Google Drive API & Firebase Auth:** pré-habilitados no projeto.
 
-### Único passo local pendente (Android SHA-1)
+### Novo computador ou nova keystore de release (opcional)
 
-O SHA-1 da chave de debug varia em cada computador. Para que o login com o Google funcione no seu aparelho Android:
+Só é necessário adicionar outra impressão digital se você compilar em uma máquina nova ou com uma keystore de produção diferente:
 
-1. Gere o SHA-1 da sua máquina:
+1. Gere o SHA-1 da nova máquina/keystore:
    ```bash
    keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android
    ```
-   *(Para builds de produção, gere também o SHA-1 da sua keystore de release.)*
-2. Acesse as configurações do projeto no [Firebase Console](https://console.firebase.google.com/project/chromatic-vista-h3zd3/settings/general?utm_source=antigravity), selecione o app **LocAI Drive Android** (`com.locaidrive.loc_ai_drive`) e clique em **Adicionar impressão digital** para colar o SHA-1.
-3. Baixe novamente o `google-services.json` atualizado (opcional, se adicionar novo SHA-1) e substitua `android/app/google-services.json`.
+2. Cole o novo SHA-1 nas configurações do app **LocAI Drive Android** no [Firebase Console](https://console.firebase.google.com/project/chromatic-vista-h3zd3/settings/general?utm_source=antigravity) e atualize `android/app/google-services.json`.
 
 ### Opcional: sobrescrever IDs com `--dart-define`
 ```bash
