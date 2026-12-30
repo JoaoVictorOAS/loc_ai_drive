@@ -149,9 +149,14 @@ class _FakeBackgroundSyncService extends BackgroundSyncService {
 }
 
 void main() {
-  testWidgets('Navigates across all 3 tabs and opens AI preview', (
+  testWidgets('Navigates across all 3 tabs cleanly at 360x800 and shows AI prompt', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     final controller = AppController(
       storageService: _InMemoryStorageService(),
       locationService: _FakeLocationService(),
@@ -172,6 +177,7 @@ void main() {
     // Map tab is visible initially.
     expect(find.text('Capturar e Salvar'), findsOneWidget);
     expect(find.text('Atualizar GPS'), findsOneWidget);
+    expect(find.text('Com nota'), findsOneWidget);
     expect(find.text('Pausado'), findsOneWidget);
     expect(find.text('Drive off'), findsOneWidget);
 
@@ -179,6 +185,7 @@ void main() {
     await tester.tap(find.text('Histórico & IA'));
     await tester.pumpAndSettle();
     expect(find.text('Histórico & Contexto IA'), findsOneWidget);
+    expect(find.text('Sincronizar Drive'), findsOneWidget);
     expect(find.text('Bela Vista, São Paulo'), findsOneWidget);
     expect(find.text('Pré-visualizar Contexto IA'), findsOneWidget);
 
@@ -199,6 +206,22 @@ void main() {
     expect(find.text('Agendamento Automático'), findsOneWidget);
     expect(find.text('Conectar Google Drive'), findsOneWidget);
 
+    // Scroll to the new AI prompt section in Settings.
+    await tester.scrollUntilVisible(
+      find.text('Prompt para sua IA'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Prompt para sua IA'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Copiar prompt para sua IA'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Copiar prompt para sua IA'), findsOneWidget);
+
+    expect(tester.takeException(), isNull);
     controller.dispose();
   });
 }

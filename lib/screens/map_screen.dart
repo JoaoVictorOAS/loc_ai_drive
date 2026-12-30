@@ -49,22 +49,27 @@ class _MapScreenState extends State<MapScreen> {
     super.dispose();
   }
 
+  void _centerOnEntry(LocationEntry entry, {double zoom = 15.5}) {
+    if (widget.mapPlaceholderBuilder != null) return;
+    try {
+      _mapController.move(
+        LatLng(entry.latitude, entry.longitude),
+        zoom,
+      );
+      _lastCenteredEntryId = entry.id;
+    } catch (_) {
+      // MapController might not be attached yet; retry when onMapReady fires.
+    }
+  }
+
   void _onControllerChanged() {
     final current = widget.controller.currentPositionEntry;
     if (current != null &&
         current.id != _lastCenteredEntryId &&
         widget.mapPlaceholderBuilder == null) {
-      _lastCenteredEntryId = current.id;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        try {
-          _mapController.move(
-            LatLng(current.latitude, current.longitude),
-            15.5,
-          );
-        } catch (_) {
-          // MapController might not be attached yet.
-        }
+        _centerOnEntry(current);
       });
     }
   }
@@ -160,6 +165,12 @@ class _MapScreenState extends State<MapScreen> {
                         ? LatLng(current.latitude, current.longitude)
                         : _defaultCenter,
                     initialZoom: current != null ? 15.0 : 4.0,
+                    onMapReady: () {
+                      final entry = widget.controller.currentPositionEntry;
+                      if (entry != null) {
+                        _centerOnEntry(entry);
+                      }
+                    },
                   ),
                   children: [
                     TileLayer(
@@ -236,7 +247,9 @@ class _MapScreenState extends State<MapScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 _TopStatusBar(controller: controller),
-                if (permissionStatus != null && !permissionStatus.isReady) ...[
+                if (!controller.isInitializing &&
+                    permissionStatus != null &&
+                    !permissionStatus.isReady) ...[
                   const SizedBox(height: 8),
                   _PermissionBanner(
                     serviceEnabled: permissionStatus.serviceEnabled,
@@ -250,29 +263,33 @@ class _MapScreenState extends State<MapScreen> {
           ),
         ),
         Positioned(
-          right: 14,
-          bottom: 215,
-          child: FloatingActionButton.small(
-            heroTag: 'recenter_map',
-            tooltip: 'Centralizar no ponto atual',
-            onPressed: _recenterMap,
-            child: const Icon(Icons.my_location),
-          ),
-        ),
-        Positioned(
           left: 12,
           right: 12,
           bottom: 12,
-          child: _BottomLocationCard(
-            entry: current,
-            isCapturing: controller.isCapturing,
-            isSyncing: controller.isSyncing,
-            lastSyncedLabel: lastSyncedLabel,
-            totalEntries: entries.length,
-            pendingCount: controller.pendingSyncCount,
-            onCaptureAndSave: () => controller.captureAndSave(),
-            onCaptureWithNote: _showCaptureWithNoteDialog,
-            onRefreshGps: () => controller.refreshLocationOnly(),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              FloatingActionButton.small(
+                heroTag: 'recenter_map',
+                tooltip: 'Centralizar no ponto atual',
+                onPressed: _recenterMap,
+                child: const Icon(Icons.my_location),
+              ),
+              const SizedBox(height: 10),
+              _BottomLocationCard(
+                entry: current,
+                isInitializing: controller.isInitializing,
+                isCapturing: controller.isCapturing,
+                isSyncing: controller.isSyncing,
+                lastSyncedLabel: lastSyncedLabel,
+                totalEntries: entries.length,
+                pendingCount: controller.pendingSyncCount,
+                onCaptureAndSave: () => controller.captureAndSave(),
+                onCaptureWithNote: _showCaptureWithNoteDialog,
+                onRefreshGps: () => controller.refreshLocationOnly(),
+              ),
+            ],
           ),
         ),
       ],
@@ -447,6 +464,7 @@ class _PermissionBanner extends StatelessWidget {
 class _BottomLocationCard extends StatelessWidget {
   const _BottomLocationCard({
     required this.entry,
+    required this.isInitializing,
     required this.isCapturing,
     required this.isSyncing,
     required this.lastSyncedLabel,
@@ -458,6 +476,7 @@ class _BottomLocationCard extends StatelessWidget {
   });
 
   final LocationEntry? entry;
+  final bool isInitializing;
   final bool isCapturing;
   final bool isSyncing;
   final String lastSyncedLabel;
@@ -470,6 +489,7 @@ class _BottomLocationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final busy = isInitializing || isCapturing;
 
     return Card(
       elevation: 4,
@@ -499,9 +519,11 @@ class _BottomLocationCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        entry != null
-                            ? entry!.displayAddress
-                            : 'Nenhuma localização capturada ainda',
+                        isInitializing && entry == null
+                            ? 'Carregando localização...'
+                            : (entry != null
+                                  ? entry!.displayAddress
+                                  : 'Nenhuma localização capturada ainda'),
                         style: const TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: 14,
@@ -511,9 +533,11 @@ class _BottomLocationCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        entry != null
-                            ? '${entry!.coordinatesLabel}${entry!.accuracyMeters != null ? ' • ±${entry!.accuracyMeters!.toStringAsFixed(0)} m' : ''}'
-                            : 'Toque em "Capturar e Salvar" para registrar seu ponto atual.',
+                        isInitializing && entry == null
+                            ? 'Aguarde enquanto verificamos seus registros e o GPS.'
+                            : (entry != null
+                                  ? '${entry!.coordinatesLabel}${entry!.accuracyMeters != null ? ' • ±${entry!.accuracyMeters!.toStringAsFixed(0)} m' : ''}'
+                                  : 'Toque em "Capturar e Salvar" para registrar seu ponto atual.'),
                         style: TextStyle(
                           fontSize: 12,
                           color: colorScheme.onSurfaceVariant,
@@ -522,7 +546,7 @@ class _BottomLocationCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (isCapturing || isSyncing)
+                if (isInitializing || isCapturing || isSyncing)
                   const Padding(
                     padding: EdgeInsets.only(left: 8, top: 4),
                     child: SizedBox(
@@ -558,28 +582,43 @@ class _BottomLocationCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: busy ? null : onCaptureAndSave,
+                icon: const Icon(Icons.save_alt, size: 18),
+                label: const Text(
+                  'Capturar e Salvar',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
             Row(
               children: [
                 Expanded(
-                  child: FilledButton.icon(
-                    onPressed: isCapturing ? null : onCaptureAndSave,
-                    icon: const Icon(Icons.save_alt, size: 18),
-                    label: const Text('Capturar e Salvar'),
+                  child: OutlinedButton.icon(
+                    onPressed: busy ? null : onRefreshGps,
+                    icon: const Icon(Icons.gps_fixed, size: 16),
+                    label: const Text(
+                      'Atualizar GPS',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 8),
-                IconButton.filledTonal(
-                  tooltip: 'Capturar com nota de contexto',
-                  onPressed: isCapturing ? null : onCaptureWithNote,
-                  icon: const Icon(Icons.edit_note),
-                ),
-                const SizedBox(width: 4),
-                OutlinedButton(
-                  onPressed: isCapturing ? null : onRefreshGps,
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: busy ? null : onCaptureWithNote,
+                    icon: const Icon(Icons.edit_note, size: 18),
+                    label: const Text(
+                      'Com nota',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                  child: const Text('Atualizar GPS'),
                 ),
               ],
             ),

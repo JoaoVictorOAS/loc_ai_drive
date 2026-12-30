@@ -143,4 +143,25 @@ void main() {
     expect(markdown, contains('Ponto 14'));
     expect(markdown, isNot(contains('Ponto 0 ')));
   });
+
+  test('buildAiSystemPrompt includes folder, interval, memory instruction, and only enabled files', () {
+    const settings = AppSettings(
+      driveFolderName: 'Minha_Loc_IA',
+      intervalMinutes: 120,
+      deviceLabel: 'Galaxy S25',
+      exportSummaryMarkdown: true,
+      exportCurrentJson: true,
+      exportHistoryJsonl: false,
+    );
+
+    final prompt = AiContextFormatter.buildAiSystemPrompt(settings);
+
+    expect(prompt, contains('memória'));
+    expect(prompt, contains('Minha_Loc_IA'));
+    expect(prompt, contains('2 horas'));
+    expect(prompt, contains('Galaxy S25'));
+    expect(prompt, contains('location_summary.md'));
+    expect(prompt, contains('current_location.json'));
+    expect(prompt, isNot(contains('location_history.jsonl')));
+  });
 }

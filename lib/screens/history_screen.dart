@@ -195,6 +195,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                             icon: Icons.pin_drop_outlined,
                           ),
                         ),
+                        const SizedBox(width: 12),
                         Expanded(
                           child: _StatItem(
                             label: 'Pendentes',
@@ -205,25 +206,28 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                 : null,
                           ),
                         ),
-                        FilledButton.icon(
-                          onPressed:
-                              controller.isSyncing || allEntries.isEmpty
-                              ? null
-                              : () => controller.syncNow(),
-                          icon: controller.isSyncing
-                              ? const SizedBox(
-                                  width: 14,
-                                  height: 14,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : const Icon(Icons.sync, size: 18),
-                          label: const Text('Sincronizar'),
-                        ),
                       ],
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed: controller.isSyncing || allEntries.isEmpty
+                            ? null
+                            : () => controller.syncNow(),
+                        icon: controller.isSyncing
+                            ? const SizedBox(
+                                width: 14,
+                                height: 14,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Icon(Icons.sync, size: 18),
+                        label: const Text('Sincronizar Drive'),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
                     SizedBox(
                       width: double.infinity,
                       child: OutlinedButton.icon(
@@ -243,20 +247,26 @@ class _HistoryScreenState extends State<HistoryScreen> {
             child: Row(
               children: [
                 FilterChip(
+                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
                   label: Text('Todos (${allEntries.length})'),
                   selected: _filter == _HistoryFilter.all,
                   onSelected: (_) =>
                       setState(() => _filter = _HistoryFilter.all),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 6),
                 FilterChip(
+                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
                   label: Text('Pendentes (${controller.pendingSyncCount})'),
                   selected: _filter == _HistoryFilter.pending,
                   onSelected: (_) =>
                       setState(() => _filter = _HistoryFilter.pending),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 6),
                 FilterChip(
+                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
                   label: Text(
                     'Sincronizados (${allEntries.length - controller.pendingSyncCount})',
                   ),
@@ -403,25 +413,31 @@ class _StatItem extends StatelessWidget {
       children: [
         Icon(icon, size: 20, color: color),
         const SizedBox(width: 8),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              value,
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: color,
+        Flexible(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: color,
+                ),
               ),
-            ),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 11.5,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11.5,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ],
     );

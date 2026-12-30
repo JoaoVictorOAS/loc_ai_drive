@@ -188,6 +188,40 @@ Nenhum registro de localização salvo até o momento.
     return buffer.toString();
   }
 
+  static String buildAiSystemPrompt(AppSettings settings) {
+    final folderName = settings.cleanFolderName;
+    final deviceLabel = settings.deviceLabel.trim();
+    final deviceSuffix =
+        deviceLabel.isNotEmpty ? ' (dispositivo: "$deviceLabel")' : '';
+
+    final enabledFiles = <String>[
+      if (settings.exportSummaryMarkdown)
+        '- `$summaryMarkdownFileName`: resumo legível em Markdown com a localização atual e o histórico recente agrupado por dia (priorize este arquivo para leitura rápida).',
+      if (settings.exportCurrentJson)
+        '- `$currentJsonFileName`: snapshot JSON estruturado da última localização conhecida, com coordenadas, endereço, fuso horário local e link do Google Maps.',
+      if (settings.exportHistoryJsonl)
+        '- `$historyJsonlFileName`: histórico cronológico em NDJSON (1 registro JSON por linha) para análises de deslocamento e consultas mais antigas.',
+    ];
+
+    final filesSection = enabledFiles.isNotEmpty
+        ? enabledFiles.join('\n')
+        : '- (Nenhum arquivo está ativado nas configurações no momento. Peça para eu ativar ao menos um formato no app LocAI Drive.)';
+
+    return '''Guarde esta informação na sua memória permanente sobre mim:
+
+Eu uso o aplicativo LocAI Drive$deviceSuffix para registrar minha localização automaticamente a cada ${settings.intervalLabel} (além de check-ins manuais com notas de contexto opcionais) e salvar esses dados na pasta "$folderName" do meu Google Drive.
+
+Arquivos disponíveis dentro da pasta "$folderName":
+$filesSection
+
+Como usar essas informações:
+1. Sempre que eu perguntar sobre onde estou, clima local, fuso horário, rotas, lugares próximos ou meu histórico de deslocamento, consulte a pasta "$folderName" no meu Google Drive.
+2. Antes de assumir que ainda estou no mesmo local, verifique sempre o horário do registro (`updated_at_utc` ou `local_time`) e considere as notas de contexto (`note`), quando existirem.
+3. Não exponha minhas coordenadas completas ou histórico fora do necessário para responder à minha pergunta.
+
+Por favor, confirme que você entendeu e salvou essas instruções na sua memória.''';
+  }
+
   static String _escapeYaml(String input) =>
       input.replaceAll('\\', '\\\\').replaceAll('"', '\\"').replaceAll('\n', ' ');
 }

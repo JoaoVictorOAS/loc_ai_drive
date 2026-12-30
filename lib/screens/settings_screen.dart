@@ -1,5 +1,7 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../services/ai_formatter.dart';
 import '../state/app_controller.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -388,6 +390,63 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           const SizedBox(height: 12),
           _SectionCard(
+            title: 'Prompt para sua IA',
+            icon: Icons.psychology_outlined,
+            children: [
+              const Text(
+                'Copie e cole este prompt no Gemini, ChatGPT ou Claude (com o Google Drive conectado) para ensinar a IA a usar sua pasta e salvar essa instrução na memória.',
+                style: TextStyle(fontSize: 13),
+              ),
+              const SizedBox(height: 12),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: colorScheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 220),
+                  child: SingleChildScrollView(
+                    child: SelectableText(
+                      AiContextFormatter.buildAiSystemPrompt(settings),
+                      style: const TextStyle(
+                        fontSize: 12.2,
+                        height: 1.45,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: () async {
+                    final prompt = AiContextFormatter.buildAiSystemPrompt(
+                      settings,
+                    );
+                    await Clipboard.setData(ClipboardData(text: prompt));
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context)
+                      ..hideCurrentSnackBar()
+                      ..showSnackBar(
+                        const SnackBar(
+                          behavior: SnackBarBehavior.floating,
+                          content: Text(
+                            'Prompt copiado! Cole no chat da sua IA.',
+                          ),
+                        ),
+                      );
+                  },
+                  icon: const Icon(Icons.copy, size: 18),
+                  label: const Text('Copiar prompt para sua IA'),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          _SectionCard(
             title: 'Permissões & Dicas de Background',
             icon: Icons.security_outlined,
             children: [
@@ -459,11 +518,13 @@ class _SectionCard extends StatelessWidget {
               children: [
                 Icon(icon, color: colorScheme.primary, size: 20),
                 const SizedBox(width: 8),
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 15.5,
+                Expanded(
+                  child: Text(
+                    title,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15.5,
+                    ),
                   ),
                 ),
               ],

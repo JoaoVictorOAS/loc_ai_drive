@@ -147,6 +147,7 @@ class _HomeShellState extends State<HomeShell> {
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
+            behavior: SnackBarBehavior.floating,
             content: Text(error),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
@@ -159,7 +160,12 @@ class _HomeShellState extends State<HomeShell> {
       _lastShownStatus = status;
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(status)));
+        ..showSnackBar(
+          SnackBar(
+            behavior: SnackBarBehavior.floating,
+            content: Text(status),
+          ),
+        );
     } else if (status == null) {
       _lastShownStatus = null;
     }
