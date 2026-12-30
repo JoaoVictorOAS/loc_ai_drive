@@ -61,6 +61,8 @@ class GoogleDriveService {
   static const String _clientId = String.fromEnvironment('GOOGLE_CLIENT_ID');
   static const String _serverClientId = String.fromEnvironment(
     'GOOGLE_SERVER_CLIENT_ID',
+    defaultValue:
+        '953363796610-ju7ic08nuigt6rt6kkc6bgv4vta9q8v9.apps.googleusercontent.com',
   );
 
   bool _initialized = false;

@@ -1,0 +1,90 @@
+{
+  "project_info": {
+    "project_number": "953363796610",
+    "project_id": "chromatic-vista-h3zd3",
+    "storage_bucket": "chromatic-vista-h3zd3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:953363796610:android:9276227c02ce7e48831a9b",
+        "android_client_info": {
+          "package_name": "com.arvoredeguerra.cmc"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "953363796610-pv6uu6le1npq9j7b5vtajv4pbm85i2al.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.arvoredeguerra.cmc",
+            "certificate_hash": "73810ac7225517134ca074b4afc25f91638373d1"
+          }
+        },
+        {
+          "client_id": "953363796610-ju7ic08nuigt6rt6kkc6bgv4vta9q8v9.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAWPBOQPmcXYcjNqXiAaf8HC-FXT76iwbM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "953363796610-ju7ic08nuigt6rt6kkc6bgv4vta9q8v9.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "953363796610-irfbc4uq0ivbnn7ungm027vha6r1n58d.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.locaidrive.locAiDrive"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:953363796610:android:30f9c11c066a1060831a9b",
+        "android_client_info": {
+          "package_name": "com.locaidrive.loc_ai_drive"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "953363796610-ju7ic08nuigt6rt6kkc6bgv4vta9q8v9.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAWPBOQPmcXYcjNqXiAaf8HC-FXT76iwbM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "953363796610-ju7ic08nuigt6rt6kkc6bgv4vta9q8v9.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "953363796610-irfbc4uq0ivbnn7ungm027vha6r1n58d.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.locaidrive.locAiDrive"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

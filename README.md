@@ -32,35 +32,30 @@ Dentro da pasta configurada (padrão: `AI_Location_Context`), o app cria e atual
 
 ---
 
-## Configuração do Google Cloud Console (OAuth 2.0)
+## Configuração do Firebase & Google Sign-In
 
-Para que o login com o Google e o envio ao Google Drive funcionem no seu dispositivo:
+O projeto Firebase (`chromatic-vista-h3zd3`, plano gratuito Starter Tier) e o **Google Sign-In** já foram provisionados e conectados neste repositório:
 
-1. Acesse o [Google Cloud Console](https://console.cloud.google.com/) e crie ou selecione um projeto.
-2. Em **APIs e Serviços > Biblioteca**, ative a **Google Drive API**.
-3. Em **Tela de permissão OAuth** (OAuth consent screen):
-   - Configure o tipo de usuário (**Externo** para conta pessoal Gmail).
-   - Adicione o escopo `https://www.googleapis.com/auth/drive.file`.
-   - Em modo de teste, adicione seu próprio e-mail em **Usuários de teste**.
-4. Crie as credenciais em **APIs e Serviços > Credenciais > Criar credenciais > ID do cliente OAuth**:
+- **Apps registrados:**
+  - Android (`com.locaidrive.loc_ai_drive`) → [android/app/google-services.json](android/app/google-services.json)
+  - iOS (`com.locaidrive.locAiDrive`) → [ios/Runner/GoogleService-Info.plist](ios/Runner/GoogleService-Info.plist) + `GIDClientID` e `CFBundleURLTypes` configurados em [ios/Runner/Info.plist](ios/Runner/Info.plist)
+  - Web → [firebase-applet-config.json](firebase-applet-config.json)
+- **Web OAuth Client ID (`serverClientId`):** já definido como padrão em [lib/services/google_drive_service.dart](lib/services/google_drive_service.dart).
+- **Google Drive API & Firebase Auth:** pré-habilitados no projeto.
 
-### Android
-- **Tipo de aplicativo:** Android
-- **Nome do pacote:** `com.locaidrive.loc_ai_drive`
-- **Impressão digital SHA-1:** gere a chave de debug com:
-  ```bash
-  keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android
-  ```
-  *(Para release, use o SHA-1 da sua keystore de produção.)*
+### Único passo local pendente (Android SHA-1)
 
-### iOS
-- **Tipo de aplicativo:** iOS
-- **Bundle ID:** `com.locaidrive.locAiDrive` (ou o definido no Xcode em `Runner.xcodeproj`).
-- Copie o `Client ID` e o `REVERSED_CLIENT_ID` e descomente o bloco `GIDClientID` / `CFBundleURLTypes` em `ios/Runner/Info.plist`.
+O SHA-1 da chave de debug varia em cada computador. Para que o login com o Google funcione no seu aparelho Android:
 
-### Opcional: `--dart-define`
-Se preferir informar explicitamente o Client ID (ou usar `serverClientId` em plataformas que exigem):
+1. Gere o SHA-1 da sua máquina:
+   ```bash
+   keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android
+   ```
+   *(Para builds de produção, gere também o SHA-1 da sua keystore de release.)*
+2. Acesse as configurações do projeto no [Firebase Console](https://console.firebase.google.com/project/chromatic-vista-h3zd3/settings/general?utm_source=antigravity), selecione o app **LocAI Drive Android** (`com.locaidrive.loc_ai_drive`) e clique em **Adicionar impressão digital** para colar o SHA-1.
+3. Baixe novamente o `google-services.json` atualizado (opcional, se adicionar novo SHA-1) e substitua `android/app/google-services.json`.
 
+### Opcional: sobrescrever IDs com `--dart-define`
 ```bash
 flutter run \
   --dart-define=GOOGLE_CLIENT_ID=SEU_CLIENT_ID.apps.googleusercontent.com \
